@@ -84,13 +84,13 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
         };
 
         int[] thumbColors = new int[] {
-                Color.parseColor("#829BFF"),
-                Color.parseColor("#A7B9D8")
+                Color.parseColor("#E6FFFFFF"),
+                Color.parseColor("#99FFFFFF")
         };
 
         int[] trackColors = new int[] {
-                Color.parseColor("#887C96FF"),
-                Color.parseColor("#6652617F")
+                Color.parseColor("#55FFFFFF"),
+                Color.parseColor("#33FFFFFF")
         };
 
         ColorStateList thumbTint = new ColorStateList(states, thumbColors);
