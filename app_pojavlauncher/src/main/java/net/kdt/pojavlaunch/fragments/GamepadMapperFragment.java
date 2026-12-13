@@ -56,6 +56,37 @@ public class GamepadMapperFragment extends Fragment implements
     }
 
     @Override
+    public void onDestroyView() {
+        mExitHandler.removeCallbacks(mExitRunnable);
+
+        if(mGamepad != null) {
+            mGamepad.removeSelf();
+            mGamepad = null;
+        }
+
+        View root = getView();
+        if(root != null) {
+            RecyclerView buttonRecyclerView = root.findViewById(R.id.gamepad_remapper_recycler);
+            if(buttonRecyclerView != null) {
+                buttonRecyclerView.setOnKeyListener(null);
+                buttonRecyclerView.setOnGenericMotionListener(null);
+                buttonRecyclerView.setAdapter(null);
+            }
+
+            Spinner grabStateSpinner = root.findViewById(R.id.gamepad_remapper_mode_spinner);
+            if(grabStateSpinner != null) {
+                grabStateSpinner.setOnItemSelectedListener(null);
+                grabStateSpinner.setAdapter(null);
+            }
+        }
+
+        mMapperAdapter = null;
+        mInputManager = null;
+
+        super.onDestroyView();
+    }
+
+    @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         RecyclerView buttonRecyclerView = view.findViewById(R.id.gamepad_remapper_recycler);

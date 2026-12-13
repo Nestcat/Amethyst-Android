@@ -79,6 +79,7 @@ public class Gamepad implements GrabListener, GamepadHandler {
 
     /* Choreographer with time to compute delta on ticking */
     private final Choreographer mScreenChoreographer;
+    private final Choreographer.FrameCallback mFrameCallback;
     private long mLastFrameTime;
 
     /* Listen for change in gui scale */
@@ -94,14 +95,15 @@ public class Gamepad implements GrabListener, GamepadHandler {
         Settings.setDeadzoneScale(PREF_DEADZONE_SCALE);
 
         mScreenChoreographer = Choreographer.getInstance();
-        Choreographer.FrameCallback frameCallback = new Choreographer.FrameCallback() {
+        mFrameCallback = new Choreographer.FrameCallback() {
             @Override
             public void doFrame(long frameTimeNanos) {
+                if(mRemoved) return;
                 tick(frameTimeNanos);
                 if(!mRemoved) mScreenChoreographer.postFrameCallback(this);
             }
         };
-        mScreenChoreographer.postFrameCallback(frameCallback);
+        mScreenChoreographer.postFrameCallback(mFrameCallback);
         mLastFrameTime = System.nanoTime();
 
         /* Add the listener for the cross hair */
@@ -464,7 +466,10 @@ public class Gamepad implements GrabListener, GamepadHandler {
      * After this call, the Gamepad is not recoverable and a new one must be made.
      */
     public void removeSelf() {
+        if(mRemoved) return;
         mRemoved = true;
+        mScreenChoreographer.removeFrameCallback(mFrameCallback);
+        MCOptionUtils.removeMCOptionListener(mGuiScaleListener);
         mMapProvider.detachGrabListener(this);
         ViewGroup viewGroup = (ViewGroup) mPointerImageView.getParent();
         if(viewGroup != null) viewGroup.removeView(mPointerImageView);
