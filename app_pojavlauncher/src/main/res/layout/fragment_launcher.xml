@@ -106,7 +106,7 @@
 		android:id="@+id/edit_profile_button"
 		android:layout_width="@dimen/_52sdp"
 		android:layout_height="@dimen/_52sdp"
-		android:background="?android:attr/selectableItemBackground"
+		android:background="@drawable/liquid_glass_button"
 
 		android:src="@drawable/ic_edit_profile"
 		app:layout_constraintBottom_toBottomOf="@+id/mc_version_spinner"
@@ -125,7 +125,7 @@
 		app:layout_constraintBottom_toBottomOf="parent"
 		app:layout_constraintTop_toTopOf="@id/mc_version_spinner" />
 
-	<com.kdt.mcgui.MineButton
+	<com.kdt.mcgui.LiquidMineButton
 		android:id="@+id/play_button"
 		android:layout_width="match_parent"
 		android:layout_height="@dimen/_62sdp"
