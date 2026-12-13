@@ -18,6 +18,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
@@ -26,6 +27,7 @@ import com.kdt.mcgui.mcVersionSpinner;
 import net.kdt.pojavlaunch.CustomControlsActivity;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.utils.LiquidGlassOverlay;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.modloaders.LWJGL3ifyUtils;
@@ -48,6 +50,29 @@ public class MainMenuFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        ConstraintLayout centerPanel = view.findViewById(R.id.center_panel);
+
+        if (centerPanel != null) {
+            LiquidGlassOverlay glassOverlay =
+                    new LiquidGlassOverlay(requireContext());
+
+            int inset = (int) (18 * getResources()
+                    .getDisplayMetrics().density + 0.5f);
+
+            ConstraintLayout.LayoutParams glassParams =
+                    new ConstraintLayout.LayoutParams(0, 0);
+
+            glassParams.startToStart = ConstraintLayout.LayoutParams.PARENT_ID;
+            glassParams.endToEnd = ConstraintLayout.LayoutParams.PARENT_ID;
+            glassParams.topToTop = ConstraintLayout.LayoutParams.PARENT_ID;
+            glassParams.bottomToBottom = ConstraintLayout.LayoutParams.PARENT_ID;
+
+            glassParams.setMargins(-inset, -inset, -inset, -inset);
+
+            centerPanel.setClipToPadding(false);
+            centerPanel.addView(glassOverlay, 0, glassParams);
+        }
+
         Button mNewsButton = view.findViewById(R.id.news_button);
         Button mDiscordButton = view.findViewById(R.id.discord_button);
         Button mCustomControlButton = view.findViewById(R.id.custom_control_button);
