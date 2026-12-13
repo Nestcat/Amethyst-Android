@@ -2,194 +2,315 @@
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/fragment_menu_main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/liquid_background">
 
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/left_guideline"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.25"/>
-
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/right_guideline"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.75"/>
-
+    <!-- LEFT GLASS NAVIGATION -->
     <ScrollView
-        android:layout_width="0dp"
+        android:id="@+id/left_navigation"
+        android:layout_width="174dp"
         android:layout_height="0dp"
-        android:layout_margin="12dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="88dp"
         android:background="@drawable/liquid_glass_panel"
-        android:padding="8dp"
+        android:padding="9dp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/left_guideline"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/_background_display_view">
+        app:layout_constraintBottom_toBottomOf="parent">
 
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:gravity="center"
+                android:text="MINECRAFT"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.08"/>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginBottom="12dp"
+                android:background="#557FAEFF"/>
 
             <com.kdt.mcgui.LauncherMenuButton
                 android:id="@+id/news_button"
                 style="@style/LauncherMenuButton.Universal"
                 android:layout_width="match_parent"
+                android:layout_height="48dp"
                 android:drawableStart="@drawable/ic_menu_news"
-                android:text="@string/mcl_tab_wiki"
-                app:layout_constraintTop_toTopOf="parent"/>
+                android:text="@string/mcl_tab_wiki"/>
 
             <com.kdt.mcgui.LauncherMenuButton
                 android:id="@+id/discord_button"
                 style="@style/LauncherMenuButton.Universal"
                 android:layout_width="match_parent"
+                android:layout_height="48dp"
                 android:drawableStart="@drawable/ic_discord"
-                android:text="@string/mcl_button_discord"
-                app:layout_constraintTop_toBottomOf="@id/news_button"/>
+                android:text="@string/mcl_button_discord"/>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+                android:background="#397FAEFF"/>
 
             <com.kdt.mcgui.LauncherMenuButton
                 android:id="@+id/custom_control_button"
                 style="@style/LauncherMenuButton.Universal"
                 android:layout_width="match_parent"
+                android:layout_height="48dp"
                 android:drawableStart="@drawable/ic_menu_custom_controls"
-                android:text="@string/mcl_option_customcontrol"
-                app:layout_constraintTop_toBottomOf="@id/discord_button"/>
+                android:text="@string/mcl_option_customcontrol"/>
 
             <com.kdt.mcgui.LauncherMenuButton
                 android:id="@+id/install_jar_button"
                 style="@style/LauncherMenuButton.Universal"
                 android:layout_width="match_parent"
+                android:layout_height="48dp"
                 android:drawableStart="@drawable/ic_menu_install_jar"
-                android:text="@string/main_install_jar_file"
-                app:layout_constraintTop_toBottomOf="@id/custom_control_button"/>
+                android:text="@string/main_install_jar_file"/>
 
             <com.kdt.mcgui.LauncherMenuButton
                 android:id="@+id/share_logs_button"
                 style="@style/LauncherMenuButton.Universal"
                 android:layout_width="match_parent"
+                android:layout_height="48dp"
                 android:drawableStart="@android:drawable/ic_menu_share"
-                android:text="@string/main_share_logs"
-                app:layout_constraintTop_toBottomOf="@id/install_jar_button"/>
+                android:text="@string/main_share_logs"/>
 
             <com.kdt.mcgui.LauncherMenuButton
                 android:id="@+id/open_files_button"
                 style="@style/LauncherMenuButton.Universal"
                 android:layout_width="match_parent"
+                android:layout_height="48dp"
                 android:drawableStart="@drawable/ic_folder"
-                android:text="@string/mcl_button_open_directory"
-                app:layout_constraintTop_toBottomOf="@id/share_logs_button"/>
+                android:text="@string/mcl_button_open_directory"/>
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+        </LinearLayout>
     </ScrollView>
 
+    <!-- CENTER HERO PANEL -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/center_panel"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_margin="12dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="88dp"
         android:background="@drawable/liquid_glass_panel"
-        app:layout_constraintStart_toEndOf="@id/left_guideline"
-        app:layout_constraintEnd_toStartOf="@id/right_guideline"
+        android:padding="18dp"
+        app:layout_constraintStart_toEndOf="@id/left_navigation"
+        app:layout_constraintEnd_toStartOf="@id/profile_panel"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/_background_display_view">
+        app:layout_constraintBottom_toBottomOf="parent">
 
         <TextView
             android:id="@+id/launcher_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="MINECRAFT JAVA"
+            android:text="MINECRAFT"
             android:textColor="#FFFFFF"
-            android:textSize="23sp"
+            android:textSize="27sp"
             android:textStyle="bold"
-            android:letterSpacing="0.08"
+            android:letterSpacing="0.12"
             app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"/>
+
+        <TextView
+            android:id="@+id/launcher_subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:text="JAVA EDITION  •  YOUR WORLD, YOUR ADVENTURE"
+            android:textColor="#AFC5EA"
+            android:textSize="10sp"
+            android:letterSpacing="0.08"
+            app:layout_constraintTop_toBottomOf="@id/launcher_title"
+            app:layout_constraintStart_toStartOf="@id/launcher_title"/>
+
+        <View
+            android:id="@+id/hero_art_panel"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="18dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/liquid_glass_panel"
+            app:layout_constraintTop_toBottomOf="@id/launcher_subtitle"
+            app:layout_constraintBottom_toTopOf="@id/hero_caption"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"/>
 
         <TextView
+            android:id="@+id/hero_symbol"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:id="@+id/launcher_subtitle"
-            android:text="YOUR WORLD. YOUR ADVENTURE."
-            android:textColor="#AFC5EA"
+            android:text="◆"
+            android:textColor="#9CBFFF"
+            android:textSize="64sp"
+            android:textStyle="bold"
+            app:layout_constraintTop_toTopOf="@id/hero_art_panel"
+            app:layout_constraintBottom_toBottomOf="@id/hero_art_panel"
+            app:layout_constraintStart_toStartOf="@id/hero_art_panel"
+            app:layout_constraintEnd_toEndOf="@id/hero_art_panel"/>
+
+        <TextView
+            android:id="@+id/hero_caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="2dp"
+            android:text="BUILD  •  EXPLORE  •  SURVIVE"
+            android:textColor="#C6D8F7"
             android:textSize="10sp"
             android:letterSpacing="0.12"
-            app:layout_constraintTop_toBottomOf="@id/launcher_title"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"/>
-
-        <View
-            android:layout_width="56dp"
-            android:layout_height="3dp"
-            android:layout_marginTop="16dp"
-            android:background="#718FFF"
-            app:layout_constraintTop_toBottomOf="@id/launcher_subtitle"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"/>
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <!-- RIGHT PROFILE PANEL -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/profile_panel"
-        android:layout_width="0dp"
+        android:layout_width="218dp"
         android:layout_height="0dp"
-        android:layout_margin="12dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="88dp"
         android:background="@drawable/liquid_glass_panel"
-        app:layout_constraintStart_toEndOf="@id/right_guideline"
+        android:padding="14dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/_background_display_view">
+        app:layout_constraintBottom_toBottomOf="parent">
 
         <TextView
+            android:id="@+id/profile_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:id="@+id/profile_title"
             android:text="GAME PROFILE"
             android:textColor="#FFFFFF"
-            android:textSize="14sp"
+            android:textSize="15sp"
             android:textStyle="bold"
+            android:letterSpacing="0.06"
             app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"/>
+
+        <TextView
+            android:id="@+id/profile_avatar"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_marginTop="22dp"
+            android:background="@drawable/liquid_glass_button"
+            android:gravity="center"
+            android:text="M"
+            android:textColor="#FFFFFF"
+            android:textSize="30sp"
+            android:textStyle="bold"
+            app:layout_constraintTop_toBottomOf="@id/profile_title"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"/>
+
+        <TextView
+            android:id="@+id/profile_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="ACTIVE PROFILE"
+            android:textColor="#91ACD7"
+            android:textSize="10sp"
+            android:letterSpacing="0.08"
+            app:layout_constraintTop_toBottomOf="@id/profile_avatar"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"/>
 
         <ImageButton
             android:id="@+id/edit_profile_button"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginTop="20dp"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/liquid_glass_button"
-            android:padding="12dp"
-            android:src="@drawable/ic_edit_profile"
             android:contentDescription="Edit profile"
-            app:layout_constraintTop_toBottomOf="@id/profile_title"
+            android:padding="11dp"
+            android:src="@drawable/ic_edit_profile"
+            app:layout_constraintTop_toBottomOf="@id/profile_label"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"/>
 
+        <View
+            android:id="@+id/profile_separator"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="18dp"
+            android:background="#557FAEFF"
+            app:layout_constraintTop_toBottomOf="@id/edit_profile_button"/>
+
+        <TextView
+            android:id="@+id/runtime_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="JAVA RUNTIME"
+            android:textColor="#91ACD7"
+            android:textSize="10sp"
+            android:letterSpacing="0.08"
+            app:layout_constraintTop_toBottomOf="@id/profile_separator"
+            app:layout_constraintStart_toStartOf="parent"/>
+
+        <TextView
+            android:id="@+id/runtime_description"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Managed by launcher"
+            android:textColor="#E0EAFC"
+            android:textSize="12sp"
+            app:layout_constraintTop_toBottomOf="@id/runtime_title"
+            app:layout_constraintStart_toStartOf="parent"/>
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <!-- BOTTOM GLASS BAR -->
     <View
         android:id="@+id/_background_display_view"
-        android:layout_width="match_parent"
-        android:layout_height="76dp"
-        android:background="#E6101930"
-        android:translationZ="-1dp"
+        android:layout_width="0dp"
+        android:layout_height="72dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/liquid_glass_panel"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"/>
+
+    <TextView
+        android:id="@+id/version_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="190dp"
+        android:text="VERSION"
+        android:textColor="#91ACD7"
+        android:textSize="9sp"
+        android:letterSpacing="0.12"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/_background_display_view"
+        app:layout_constraintBottom_toTopOf="@id/mc_version_spinner"/>
 
     <com.kdt.mcgui.mcVersionSpinner
         android:id="@+id/mc_version_spinner"
-        android:layout_width="0dp"
-        android:layout_height="48dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginBottom="14dp"
+        android:layout_width="250dp"
+        android:layout_height="42dp"
+        android:layout_marginStart="190dp"
+        android:layout_marginBottom="8dp"
         android:background="@drawable/liquid_glass_panel"
         android:drawableEnd="@drawable/spinner_arrow"
         android:paddingStart="8dp"
@@ -199,21 +320,35 @@
         app:drawableStartIntegerScaling="true"
         app:drawableStartSize="@dimen/_36sdp"
         app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintBottom_toBottomOf="@id/_background_display_view"/>
+
+    <TextView
+        android:id="@+id/runtime_status_bottom"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="10dp"
+        android:text="JAVA  •  RUNTIME"
+        android:textColor="#AFC5EA"
+        android:textSize="10sp"
+        android:gravity="center"
+        app:layout_constraintStart_toEndOf="@id/mc_version_spinner"
         app:layout_constraintEnd_toStartOf="@id/play_button"
-        app:layout_constraintBottom_toBottomOf="parent"/>
+        app:layout_constraintTop_toTopOf="@id/mc_version_spinner"
+        app:layout_constraintBottom_toBottomOf="@id/mc_version_spinner"/>
 
     <com.kdt.mcgui.LiquidMineButton
         android:id="@+id/play_button"
-        android:layout_width="160dp"
+        android:layout_width="156dp"
         android:layout_height="48dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="14dp"
+        android:layout_marginEnd="22dp"
         android:background="@drawable/liquid_glass_button"
         android:text="@string/main_play"
         android:textColor="#FFFFFF"
         android:textAllCaps="true"
         android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"/>
+        app:layout_constraintEnd_toEndOf="@id/_background_display_view"
+        app:layout_constraintTop_toTopOf="@id/_background_display_view"
+        app:layout_constraintBottom_toBottomOf="@id/_background_display_view"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
