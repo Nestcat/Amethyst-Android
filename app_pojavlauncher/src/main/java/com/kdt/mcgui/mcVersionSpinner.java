@@ -231,10 +231,10 @@ public class mcVersionSpinner extends ExtendedTextView {
         blurredLayer.setFilterBitmap(true);
 
         GradientDrawable tintLayer = new GradientDrawable();
-        tintLayer.setColor(Color.argb(42, 18, 32, 58));
+        tintLayer.setColor(Color.argb(12, 255, 255, 255));
         tintLayer.setCornerRadius(radius);
         tintLayer.setStroke(Math.max(1, Math.round(density)),
-                Color.argb(128, 185, 217, 255));
+                Color.argb(110, 255, 255, 255));
 
         GradientDrawable reflectionLayer = new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,

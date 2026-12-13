@@ -3,11 +3,11 @@
 
     <item>
         <shape>
-            <solid android:color="#A52D5485"/>
+            <solid android:color="#18FFFFFF"/>
             <corners android:radius="12dp"/>
             <stroke
                 android:width="1dp"
-                android:color="#B5CDEFFF"/>
+                android:color="#85FFFFFF"/>
         </shape>
     </item>
 
@@ -20,8 +20,8 @@
             <gradient
                 android:type="linear"
                 android:angle="90"
-                android:startColor="#45FFFFFF"
-                android:centerColor="#12FFFFFF"
+                android:startColor="#50FFFFFF"
+                android:centerColor="#15FFFFFF"
                 android:endColor="#00FFFFFF"/>
             <corners android:radius="11dp"/>
         </shape>
