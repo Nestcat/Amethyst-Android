@@ -7,34 +7,56 @@ half4 main(float2 fragCoord) {
     float2 p = uv * 2.0 - 1.0;
     p.x *= resolution.x / resolution.y;
 
+    // Jarak dari tepi panel
     float edge = min(
         min(uv.x, 1.0 - uv.x),
         min(uv.y, 1.0 - uv.y)
     );
 
-    float glow = exp(-edge * 15.0);
-
-    float wave = sin(
-        uv.x * 8.0 + uv.y * 5.0 + time * 0.4
-    );
-
-    float highlight = pow(
-        max(0.0, 1.0 - abs(p.y + wave * 0.08)),
-        12.0
-    );
-
-    float3 base = float3(0.035, 0.075, 0.16);
-    float3 blue = float3(0.25, 0.48, 0.95);
+    // Warna dasar kaca
+    float3 base = float3(0.025, 0.055, 0.12);
+    float3 blue = float3(0.28, 0.48, 0.95);
+    float3 white = float3(0.78, 0.88, 1.0);
     float3 purple = float3(0.38, 0.25, 0.72);
 
-    float3 color = mix(base, purple, uv.x * 0.55);
-    color += blue * glow * 0.22;
-    color += float3(0.65, 0.82, 1.0) * highlight * 0.18;
+    float3 color = mix(base, purple, uv.x * 0.42);
 
-    float alpha = 0.30 + glow * 0.16 + highlight * 0.08;
-
-    return half4(
-        half3(color),
-        half(alpha)
+    // Pantulan cahaya lebar pada permukaan
+    float broadReflection = exp(
+        -pow((p.y + p.x * 0.22 + 0.48) * 2.2, 2.0)
     );
+
+    // Garis pantulan tipis
+    float sharpReflection = exp(
+        -pow((p.y + p.x * 0.22 + 0.30) * 28.0, 2.0)
+    );
+
+    // Kilau lembut di bagian atas
+    float topGlow = exp(-uv.y * 9.0);
+
+    // Cahaya di sepanjang tepi
+    float edgeGlow = exp(-edge * 24.0);
+
+    // Kilau di sudut atas
+    float cornerGlow =
+        exp(-((uv.x - 0.08) * (uv.x - 0.08) +
+              (uv.y - 0.08) * (uv.y - 0.08)) * 180.0)
+        +
+        exp(-((uv.x - 0.92) * (uv.x - 0.92) +
+              (uv.y - 0.08) * (uv.y - 0.08)) * 180.0);
+
+    color += blue * edgeGlow * 0.16;
+    color += white * broadReflection * 0.075;
+    color += white * sharpReflection * 0.12;
+    color += blue * topGlow * 0.045;
+    color += white * cornerGlow * 0.10;
+
+    float alpha =
+        0.28
+        + edgeGlow * 0.10
+        + broadReflection * 0.055
+        + sharpReflection * 0.06
+        + cornerGlow * 0.04;
+
+    return half4(half3(color), half(alpha));
 }
