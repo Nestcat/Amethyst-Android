@@ -14,7 +14,13 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.ListView;
+import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.widget.PopupWindow;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -25,6 +31,7 @@ import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
+import net.kdt.pojavlaunch.utils.LiquidGlassBlur;
 import net.kdt.pojavlaunch.fragments.ProfileEditorFragment;
 import net.kdt.pojavlaunch.fragments.ProfileTypeSelectFragment;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
@@ -55,6 +62,7 @@ public class mcVersionSpinner extends ExtendedTextView {
     /* The class is in charge of displaying its own list with adapter content being known in advance */
     private ListView mListView = null;
     private PopupWindow mPopupWindow = null;
+    private Bitmap mPopupBlurBitmap;
     private Object mPopupAnimation;
     private int mSelectedIndex;
 
@@ -127,8 +135,28 @@ public class mcVersionSpinner extends ExtendedTextView {
                     return;
                 }
                 mPopupWindow.showAsDropDown(mcVersionSpinner.this, 0, offset);
-                // Post() is required for the layout inflation phase
-                post(() -> mListView.setSelection(mSelectedIndex));
+
+                // Capture wallpaper behind the popup after its layout is ready.
+                mListView.post(() -> {
+                    if (mPopupWindow == null || !mPopupWindow.isShowing()) return;
+
+                    Bitmap blurred = LiquidGlassBlur.captureBlurredRegion(
+                            getRootView(), mListView, 5);
+
+                    if (blurred != null) {
+                        if (mPopupBlurBitmap != null && !mPopupBlurBitmap.isRecycled()) {
+                            mPopupBlurBitmap.recycle();
+                        }
+
+                        mPopupBlurBitmap = blurred;
+                        mPopupWindow.setBackgroundDrawable(
+                                createGlassPopupBackground(blurred));
+                        mPopupWindow.update();
+                        mListView.invalidate();
+                    }
+
+                    mListView.setSelection(mSelectedIndex);
+                });
             }
         });
     }
@@ -161,6 +189,15 @@ public class mcVersionSpinner extends ExtendedTextView {
         mPopupWindow = new PopupWindow(mListView, MATCH_PARENT, getContext().getResources().getDimensionPixelOffset(R.dimen._184sdp));
         mPopupWindow.setBackgroundDrawable(ResourcesCompat.getDrawable(
                 getResources(), R.drawable.liquid_popup_background, null));
+        mPopupWindow.setOnDismissListener(() -> {
+            mPopupWindow.setBackgroundDrawable(ResourcesCompat.getDrawable(
+                    getResources(), R.drawable.liquid_popup_background, null));
+
+            if (mPopupBlurBitmap != null && !mPopupBlurBitmap.isRecycled()) {
+                mPopupBlurBitmap.recycle();
+            }
+            mPopupBlurBitmap = null;
+        });
         mPopupWindow.setElevation(8);
         mPopupWindow.setClippingEnabled(false);
 
@@ -182,6 +219,37 @@ public class mcVersionSpinner extends ExtendedTextView {
             mPopupWindow.setEnterTransition((Transition) mPopupAnimation);
             mPopupWindow.setExitTransition((Transition) mPopupAnimation);
         }
+    }
+
+    private Drawable createGlassPopupBackground(Bitmap bitmap) {
+        float density = getResources().getDisplayMetrics().density;
+        float radius = 18f * density;
+
+        BitmapDrawable blurredLayer =
+                new BitmapDrawable(getResources(), bitmap);
+        blurredLayer.setGravity(Gravity.FILL);
+        blurredLayer.setFilterBitmap(true);
+
+        GradientDrawable tintLayer = new GradientDrawable();
+        tintLayer.setColor(Color.argb(42, 18, 32, 58));
+        tintLayer.setCornerRadius(radius);
+        tintLayer.setStroke(Math.max(1, Math.round(density)),
+                Color.argb(128, 185, 217, 255));
+
+        GradientDrawable reflectionLayer = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[] {0x35FFFFFF, 0x0CFFFFFF, 0x00FFFFFF});
+        reflectionLayer.setCornerRadius(radius - density);
+
+        LayerDrawable glass = new LayerDrawable(new Drawable[] {
+                blurredLayer, tintLayer, reflectionLayer
+        });
+
+        int inset = Math.max(1, Math.round(density));
+        glass.setLayerInset(1, inset, inset, inset, inset);
+        glass.setLayerInset(2, inset * 2, inset * 2, inset * 2, inset * 2);
+
+        return glass;
     }
 
     private void hidePopup(boolean animate) {
