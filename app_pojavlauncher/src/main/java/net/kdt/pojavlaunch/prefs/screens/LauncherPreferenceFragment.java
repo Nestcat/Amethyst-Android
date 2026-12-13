@@ -3,13 +3,19 @@ package net.kdt.pojavlaunch.prefs.screens;
 
 import android.app.Activity;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Switch;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.recyclerview.widget.RecyclerView;
 
 import net.kdt.pojavlaunch.LauncherActivity;
 import net.kdt.pojavlaunch.R;
@@ -23,8 +29,89 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        view.setBackgroundColor(getResources().getColor(R.color.background_app));
         super.onViewCreated(view, savedInstanceState);
+
+        view.setBackgroundResource(R.drawable.liquid_background);
+
+        if (view instanceof RecyclerView) {
+            RecyclerView recyclerView = (RecyclerView) view;
+
+            recyclerView.setClipToPadding(false);
+            recyclerView.setPadding(
+                    dp(8), dp(8), dp(8), dp(16)
+            );
+
+            recyclerView.addOnChildAttachStateChangeListener(
+                    new RecyclerView.OnChildAttachStateChangeListener() {
+                        @Override
+                        public void onChildViewAttachedToWindow(@NonNull View child) {
+                            applyGlassCard(child);
+                        }
+
+                        @Override
+                        public void onChildViewDetachedFromWindow(@NonNull View child) {}
+                    }
+            );
+
+            for (int i = 0; i < recyclerView.getChildCount(); i++) {
+                applyGlassCard(recyclerView.getChildAt(i));
+            }
+        }
+    }
+
+    private int dp(float value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private void applyGlassCard(@NonNull View child) {
+        child.setBackgroundResource(R.drawable.liquid_preference_card);
+
+        android.view.ViewGroup.LayoutParams rawParams = child.getLayoutParams();
+
+        if (rawParams instanceof RecyclerView.LayoutParams) {
+            RecyclerView.LayoutParams params = (RecyclerView.LayoutParams) rawParams;
+            params.setMargins(dp(5), dp(4), dp(5), dp(4));
+            child.setLayoutParams(params);
+        }
+
+        tintPreferenceSwitches(child);
+    }
+
+    private void tintPreferenceSwitches(@NonNull View view) {
+        int[][] states = new int[][] {
+                new int[] { android.R.attr.state_checked },
+                new int[] {}
+        };
+
+        int[] thumbColors = new int[] {
+                Color.parseColor("#829BFF"),
+                Color.parseColor("#A7B9D8")
+        };
+
+        int[] trackColors = new int[] {
+                Color.parseColor("#887C96FF"),
+                Color.parseColor("#6652617F")
+        };
+
+        ColorStateList thumbTint = new ColorStateList(states, thumbColors);
+        ColorStateList trackTint = new ColorStateList(states, trackColors);
+
+        if (view instanceof SwitchCompat) {
+            SwitchCompat toggle = (SwitchCompat) view;
+            toggle.setThumbTintList(thumbTint);
+            toggle.setTrackTintList(trackTint);
+        } else if (view instanceof Switch) {
+            Switch toggle = (Switch) view;
+            toggle.setThumbTintList(thumbTint);
+            toggle.setTrackTintList(trackTint);
+        }
+
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                tintPreferenceSwitches(group.getChildAt(i));
+            }
+        }
     }
 
     @Override

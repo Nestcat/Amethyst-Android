@@ -8,6 +8,14 @@
         <item name="android:statusBarColor">@color/background_status_bar</item>
         <item name="android:navigationBarColor">@color/background_app</item>
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
+        <item name="colorAccent">#829BFF</item>
+        <item name="android:colorAccent">#829BFF</item>
+        <item name="android:colorControlActivated">#829BFF</item>
+        <item name="android:colorControlNormal">#A7B9D8</item>
+        <item name="android:colorControlHighlight">#557C9EFF</item>
+        <item name="android:textColorPrimary">#F3F6FF</item>
+        <item name="android:textColorSecondary">#B8C7E3</item>
+        <item name="preferenceCategoryTitleTextColor">#829BFF</item>
 
         <item name="android:textSize">@dimen/_12ssp</item>
 

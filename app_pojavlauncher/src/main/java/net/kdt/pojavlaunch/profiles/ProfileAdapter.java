@@ -114,15 +114,15 @@ public class ProfileAdapter extends BaseAdapter {
         // Set selected background if needed
         if(displaySelection){
             String selectedProfile = LauncherPreferences.DEFAULT_PREF.getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE,"");
-            extendedTextView.setBackgroundColor(selectedProfile.equals(nm) ? ColorUtils.setAlphaComponent(Color.WHITE,60) : Color.TRANSPARENT);
-        }else extendedTextView.setBackgroundColor(Color.TRANSPARENT);
+            extendedTextView.setBackgroundResource(selectedProfile.equals(nm) ? R.drawable.liquid_profile_selected : R.drawable.liquid_profile_item);
+        }else extendedTextView.setBackgroundResource(R.drawable.liquid_profile_item);
     }
 
     public void setViewExtra(View v, ProfileAdapterExtra extra) {
         ExtendedTextView extendedTextView = (ExtendedTextView) v;
         extendedTextView.setCompoundDrawablesRelative(extra.icon, null, extendedTextView.getCompoundsDrawables()[2], null);
         extendedTextView.setText(extra.name);
-        extendedTextView.setBackgroundColor(Color.TRANSPARENT);
+        extendedTextView.setBackgroundResource(R.drawable.liquid_profile_item);
     }
 
     public void setView(View v, Object object, boolean displaySelection) {

@@ -159,7 +159,9 @@ public class mcVersionSpinner extends ExtendedTextView {
         });
 
         mPopupWindow = new PopupWindow(mListView, MATCH_PARENT, getContext().getResources().getDimensionPixelOffset(R.dimen._184sdp));
-        mPopupWindow.setElevation(5);
+        mPopupWindow.setBackgroundDrawable(ResourcesCompat.getDrawable(
+                getResources(), R.drawable.liquid_popup_background, null));
+        mPopupWindow.setElevation(8);
         mPopupWindow.setClippingEnabled(false);
 
         // Block clicking outside of the popup window

@@ -61,11 +61,23 @@ public class CustomSeekBarPreference extends SeekBarPreference {
     public void onBindViewHolder(@NonNull PreferenceViewHolder view) {
         super.onBindViewHolder(view);
         TextView titleTextView = (TextView) view.findViewById(android.R.id.title);
-        titleTextView.setTextColor(Color.WHITE);
+        titleTextView.setTextColor(Color.parseColor("#F3F6FF"));
 
         mTextView = (TextView) view.findViewById(R.id.seekbar_value);
         mTextView.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_START);
+        mTextView.setTextColor(Color.parseColor("#AFC5FF"));
+
         SeekBar seekBar = (SeekBar) view.findViewById(R.id.seekbar);
+        if (android.os.Build.VERSION.SDK_INT >= 21) {
+            android.content.res.ColorStateList activeColor =
+                    android.content.res.ColorStateList.valueOf(Color.parseColor("#829BFF"));
+            android.content.res.ColorStateList inactiveColor =
+                    android.content.res.ColorStateList.valueOf(Color.parseColor("#52617F"));
+
+            seekBar.setProgressTintList(activeColor);
+            seekBar.setThumbTintList(activeColor);
+            seekBar.setProgressBackgroundTintList(inactiveColor);
+        }
 
         seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
 
