@@ -6,7 +6,7 @@
 #include "lumedity.h"
 
 #define LUMEDITY_TAG "Lumedity"
-#define LUMEDITY_VERSION "0.3.0"
+#define LUMEDITY_VERSION "0.3.1"
 #define LUMEDITY_GL_NUM_EXTENSIONS 0x821D
 
 #if defined(__aarch64__)
@@ -34,6 +34,23 @@ static const char* safe_gl_string(
     return value != nullptr
             ? reinterpret_cast<const char*>(value)
             : "unavailable";
+}
+
+
+static const char* classify_api(const char* version) {
+    if (version == nullptr || version[0] == '\0') {
+        return "UNKNOWN";
+    }
+
+    if (__builtin_strstr(version, "OpenGL ES") != nullptr) {
+        return "OPENGL_ES";
+    }
+
+    if (__builtin_strstr(version, "MobileGlues") != nullptr) {
+        return "MOBILEGLUES_DESKTOP_COMPATIBILITY";
+    }
+
+    return "OPENGL_DESKTOP_OR_OTHER";
 }
 
 static bool has_extension(
@@ -141,6 +158,14 @@ void lumedity_on_gl_context_current(
             ANDROID_LOG_INFO, LUMEDITY_TAG,
             "GLSL_VERSION: %s",
             safe_gl_string(glGetString, GL_SHADING_LANGUAGE_VERSION));
+
+    const char* glVersion =
+            safe_gl_string(glGetString, GL_VERSION);
+
+    __android_log_print(
+            ANDROID_LOG_INFO, LUMEDITY_TAG,
+            "API_CLASS: %s",
+            classify_api(glVersion));
 
     GLint extensionCount = -1;
 
