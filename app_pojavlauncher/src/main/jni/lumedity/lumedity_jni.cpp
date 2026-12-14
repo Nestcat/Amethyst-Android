@@ -6,7 +6,7 @@
 #include "lumedity.h"
 
 #define LUMEDITY_TAG "Lumedity"
-#define LUMEDITY_VERSION "0.2.0"
+#define LUMEDITY_VERSION "0.3.0"
 #define LUMEDITY_GL_NUM_EXTENSIONS 0x821D
 
 #if defined(__aarch64__)
@@ -28,14 +28,54 @@ typedef const GLubyte* (*LumedityGlGetStringi)(GLenum, GLuint);
 static const char* safe_gl_string(
         LumedityGlGetString function,
         GLenum name) {
-    if (function == nullptr) {
-        return "unavailable";
-    }
+    if (function == nullptr) return "unavailable";
 
     const GLubyte* value = function(name);
     return value != nullptr
             ? reinterpret_cast<const char*>(value)
             : "unavailable";
+}
+
+static bool has_extension(
+        LumedityGlGetStringi getStringi,
+        GLint count,
+        const char* target) {
+
+    if (getStringi == nullptr || target == nullptr) {
+        return false;
+    }
+
+    for (GLint i = 0; i < count; i++) {
+        const GLubyte* ext =
+                getStringi(GL_EXTENSIONS, static_cast<GLuint>(i));
+
+        if (ext != nullptr &&
+            __builtin_strcmp(
+                    reinterpret_cast<const char*>(ext),
+                    target) == 0) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+static void log_capability(
+        LumedityGlGetStringi getStringi,
+        GLint count,
+        const char* name,
+        const char* extension) {
+
+    const bool supported =
+            has_extension(getStringi, count, extension);
+
+    __android_log_print(
+            ANDROID_LOG_INFO,
+            LUMEDITY_TAG,
+            "CAPABILITY: %s = %s (extension: %s)",
+            name,
+            supported ? "SUPPORTED" : "NOT DETECTED",
+            extension);
 }
 
 extern "C" {
@@ -55,13 +95,6 @@ void lumedity_on_gl_context_current(
             reinterpret_cast<LumedityGlGetString>(
                     get_proc_address("glGetString"));
 
-    if (glGetString == nullptr) {
-        __android_log_print(
-                ANDROID_LOG_ERROR, LUMEDITY_TAG,
-                "glGetString unavailable");
-        return;
-    }
-
     LumedityGlGetIntegerv glGetIntegerv =
             reinterpret_cast<LumedityGlGetIntegerv>(
                     get_proc_address("glGetIntegerv"));
@@ -70,9 +103,20 @@ void lumedity_on_gl_context_current(
             reinterpret_cast<LumedityGlGetStringi>(
                     get_proc_address("glGetStringi"));
 
+    if (glGetString == nullptr) {
+        __android_log_print(
+                ANDROID_LOG_ERROR, LUMEDITY_TAG,
+                "glGetString unavailable");
+        return;
+    }
+
     __android_log_print(
             ANDROID_LOG_INFO, LUMEDITY_TAG,
             "========== LUMEDITY GPU REPORT ==========");
+
+    __android_log_print(
+            ANDROID_LOG_INFO, LUMEDITY_TAG,
+            "LUMEDITY_VERSION: %s", LUMEDITY_VERSION);
 
     __android_log_print(
             ANDROID_LOG_INFO, LUMEDITY_TAG,
@@ -98,25 +142,119 @@ void lumedity_on_gl_context_current(
             "GLSL_VERSION: %s",
             safe_gl_string(glGetString, GL_SHADING_LANGUAGE_VERSION));
 
-    if (glGetIntegerv != nullptr && glGetStringi != nullptr) {
-        GLint extensionCount = 0;
-        glGetIntegerv(LUMEDITY_GL_NUM_EXTENSIONS, &extensionCount);
+    GLint extensionCount = -1;
 
-        if (extensionCount >= 0 && extensionCount <= 10000) {
-            __android_log_print(
-                    ANDROID_LOG_INFO, LUMEDITY_TAG,
-                    "GL_EXTENSION_COUNT: %d", extensionCount);
-        } else {
-            __android_log_print(
-                    ANDROID_LOG_WARN, LUMEDITY_TAG,
-                    "GL_EXTENSION_COUNT: invalid value (%d)",
-                    extensionCount);
-        }
-    } else {
+    if (glGetIntegerv != nullptr && glGetStringi != nullptr) {
+        glGetIntegerv(
+                LUMEDITY_GL_NUM_EXTENSIONS,
+                &extensionCount);
+    }
+
+    if (extensionCount < 0 || extensionCount > 10000 ||
+        glGetStringi == nullptr) {
+
+        __android_log_print(
+                ANDROID_LOG_WARN, LUMEDITY_TAG,
+                "Extension enumeration unavailable");
+
         __android_log_print(
                 ANDROID_LOG_INFO, LUMEDITY_TAG,
-                "GL_EXTENSION_COUNT: unavailable (glGetStringi or glGetIntegerv missing)");
+                "========== END GPU REPORT ==========");
+        return;
     }
+
+    __android_log_print(
+            ANDROID_LOG_INFO, LUMEDITY_TAG,
+            "GL_EXTENSION_COUNT: %d", extensionCount);
+
+    __android_log_print(
+            ANDROID_LOG_INFO, LUMEDITY_TAG,
+            "========== EXTENSION LIST ==========");
+
+    for (GLint i = 0; i < extensionCount; i++) {
+        const GLubyte* ext =
+                glGetStringi(
+                        GL_EXTENSIONS,
+                        static_cast<GLuint>(i));
+
+        if (ext != nullptr) {
+            __android_log_print(
+                    ANDROID_LOG_INFO,
+                    LUMEDITY_TAG,
+                    "GL_EXTENSION[%d]: %s",
+                    i,
+                    reinterpret_cast<const char*>(ext));
+        }
+    }
+
+    __android_log_print(
+            ANDROID_LOG_INFO, LUMEDITY_TAG,
+            "========== GPU CAPABILITIES ==========");
+
+    log_capability(
+            glGetStringi, extensionCount,
+            "Anisotropic Texture Filtering",
+            "GL_EXT_texture_filter_anisotropic");
+
+    log_capability(
+            glGetStringi, extensionCount,
+            "Texture Compression S3TC",
+            "GL_EXT_texture_compression_s3tc");
+
+    log_capability(
+            glGetStringi, extensionCount,
+            "Texture Compression ETC",
+            "GL_OES_compressed_ETC1_RGB8_texture");
+
+    log_capability(
+            glGetStringi, extensionCount,
+            "Float Texture",
+            "GL_OES_texture_float");
+
+    log_capability(
+            glGetStringi, extensionCount,
+            "Half Float Texture",
+            "GL_OES_texture_half_float");
+
+    log_capability(
+            glGetStringi, extensionCount,
+            "Float Color Buffer",
+            "GL_EXT_color_buffer_float");
+
+    log_capability(
+            glGetStringi, extensionCount,
+            "Half Float Color Buffer",
+            "GL_EXT_color_buffer_half_float");
+
+    log_capability(
+            glGetStringi, extensionCount,
+            "Debug Output",
+            "GL_KHR_debug");
+
+    log_capability(
+            glGetStringi, extensionCount,
+            "Timer Query",
+            "GL_EXT_disjoint_timer_query");
+
+    log_capability(
+            glGetStringi, extensionCount,
+            "Multisampled Render To Texture",
+            "GL_EXT_multisampled_render_to_texture");
+
+    log_capability(
+            glGetStringi, extensionCount,
+            "Shader Texture LOD",
+            "GL_EXT_shader_texture_lod");
+
+    log_capability(
+            glGetStringi, extensionCount,
+            "Geometry Shader",
+            "GL_EXT_geometry_shader");
+
+    log_capability(
+            glGetStringi, extensionCount,
+            "Tessellation Shader",
+            "GL_EXT_tessellation_shader");
 
     __android_log_print(
             ANDROID_LOG_INFO, LUMEDITY_TAG,
