@@ -1,4 +1,10 @@
 #include <jni.h>
+#include <EGL/egl.h>
+#include <android/log.h>
+
+#include "lumedity.h"
+
+#define LUMEDITY_TAG "Lumedity"
 
 #if defined(__aarch64__)
 #define LUMEDITY_ABI "arm64-v8a"
@@ -13,6 +19,26 @@
 #endif
 
 extern "C" {
+
+void lumedity_on_gl_context_current(
+        EGLContext context,
+        LumedityGetProcAddress get_proc_address) {
+
+    if (context == EGL_NO_CONTEXT || get_proc_address == nullptr) {
+        return;
+    }
+
+    __eglMustCastToProperFunctionPointerType glGetStringFunc =
+            get_proc_address("glGetString");
+
+    __android_log_print(
+            ANDROID_LOG_INFO,
+            LUMEDITY_TAG,
+            "GL context received: %p | glGetString: %s",
+            (void *) context,
+            glGetStringFunc != nullptr ? "available" : "unavailable"
+    );
+}
 
 JNIEXPORT jstring JNICALL
 Java_net_kdt_pojavlaunch_utils_Lumedity_nativeGetVersion(

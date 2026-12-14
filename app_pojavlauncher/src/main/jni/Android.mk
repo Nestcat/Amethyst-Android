@@ -23,7 +23,7 @@ LOCAL_MODULE := pojavexec
 # LOCAL_CFLAGS += -DDEBUG
 # -DGLES_TEST
 LOCAL_C_INCLUDES := $(LOCAL_PATH)/include
-LOCAL_SHARED_LIBRARIES := androidnsbypass
+LOCAL_SHARED_LIBRARIES := androidnsbypass lumedity
 LOCAL_SRC_FILES := \
     bigcoreaffinity.c \
     egl_bridge.c \

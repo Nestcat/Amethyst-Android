@@ -9,6 +9,7 @@
 #include <environ/environ.h>
 #include "gl_bridge.h"
 #include "egl_loader.h"
+#include "../lumedity/lumedity.h"
 
 #define TAG __FILE_NAME__
 #include <unistd.h>
@@ -19,6 +20,7 @@
 //
 
 static __thread gl_render_window_t* currentBundle;
+static __thread EGLContext lastLumedityContext = EGL_NO_CONTEXT;
 static EGLDisplay g_EglDisplay;
 
 bool gl_init() {
@@ -168,6 +170,10 @@ void gl_make_current(gl_render_window_t* bundle) {
     }
     if(eglMakeCurrent_p(g_EglDisplay, bundle->surface, bundle->surface, bundle->context)) {
         currentBundle = bundle;
+        if (bundle->context != lastLumedityContext && eglGetProcAddress_p != NULL) {
+            lumedity_on_gl_context_current(bundle->context, eglGetProcAddress_p);
+            lastLumedityContext = bundle->context;
+        }
     }else {
         if(hasSetMainWindow) {
             pojav_environ->mainWindowBundle->newNativeSurface = NULL;
