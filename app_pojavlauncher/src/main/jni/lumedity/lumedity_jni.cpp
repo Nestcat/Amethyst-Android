@@ -6,7 +6,7 @@
 #include "lumedity.h"
 
 #define LUMEDITY_TAG "Lumedity"
-#define LUMEDITY_VERSION "0.3.1"
+#define LUMEDITY_VERSION "0.3.2"
 #define LUMEDITY_GL_NUM_EXTENSIONS 0x821D
 
 #if defined(__aarch64__)
@@ -196,6 +196,13 @@ void lumedity_on_gl_context_current(
             ANDROID_LOG_INFO, LUMEDITY_TAG,
             "========== EXTENSION LIST ==========");
 
+    int countMG = 0;
+    int countARB = 0;
+    int countEXT = 0;
+    int countOES = 0;
+    int countKHR = 0;
+    int countOTHER = 0;
+
     for (GLint i = 0; i < extensionCount; i++) {
         const GLubyte* ext =
                 glGetStringi(
@@ -203,14 +210,41 @@ void lumedity_on_gl_context_current(
                         static_cast<GLuint>(i));
 
         if (ext != nullptr) {
+            const char* name =
+                    reinterpret_cast<const char*>(ext);
+
+            if (__builtin_strncmp(name, "GL_MG_", 6) == 0) {
+                countMG++;
+            } else if (__builtin_strncmp(name, "GL_ARB_", 7) == 0) {
+                countARB++;
+            } else if (__builtin_strncmp(name, "GL_EXT_", 7) == 0) {
+                countEXT++;
+            } else if (__builtin_strncmp(name, "GL_OES_", 7) == 0) {
+                countOES++;
+            } else if (__builtin_strncmp(name, "GL_KHR_", 7) == 0) {
+                countKHR++;
+            } else {
+                countOTHER++;
+            }
+
             __android_log_print(
                     ANDROID_LOG_INFO,
                     LUMEDITY_TAG,
                     "GL_EXTENSION[%d]: %s",
                     i,
-                    reinterpret_cast<const char*>(ext));
+                    name);
         }
     }
+
+    __android_log_print(
+            ANDROID_LOG_INFO, LUMEDITY_TAG,
+            "========== EXTENSION CLASSIFICATION ==========");
+
+    __android_log_print(
+            ANDROID_LOG_INFO, LUMEDITY_TAG,
+            "EXTENSION_CATEGORY_COUNTS: MG=%d ARB=%d EXT=%d OES=%d KHR=%d OTHER=%d",
+            countMG, countARB, countEXT,
+            countOES, countKHR, countOTHER);
 
     __android_log_print(
             ANDROID_LOG_INFO, LUMEDITY_TAG,
