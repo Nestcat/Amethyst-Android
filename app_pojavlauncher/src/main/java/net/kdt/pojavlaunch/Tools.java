@@ -1428,6 +1428,18 @@ public final class Tools {
         Logger.appendToLog("Info: Custom Java arguments: \"" + javaArguments + "\"");
         GLInfoUtils.GLInfo info = GLInfoUtils.getGlInfo();
         Logger.appendToLog("Info: Graphics device: "+info.vendor+ " "+info.renderer+" (OpenGL ES "+info.glesMajorVersion+")");
+        Logger.appendToLog("===== LUMEDITY TEST =====");
+        boolean lumedityLoaded = net.kdt.pojavlaunch.utils.Lumedity.load();
+        Logger.appendToLog("Lumedity library loaded: " + lumedityLoaded);
+        if (lumedityLoaded) {
+            try {
+                Logger.appendToLog("Lumedity version: " + net.kdt.pojavlaunch.utils.Lumedity.getVersion());
+                Logger.appendToLog("Lumedity ABI: " + net.kdt.pojavlaunch.utils.Lumedity.getAbi());
+            } catch (Throwable error) {
+                Logger.appendToLog("Lumedity JNI test failed: " + error);
+            }
+        }
+        Logger.appendToLog("===== LUMEDITY TEST END =====");
     }
 
     public interface DownloaderFeedback {
