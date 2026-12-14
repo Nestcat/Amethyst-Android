@@ -171,8 +171,11 @@ void gl_make_current(gl_render_window_t* bundle) {
     if(eglMakeCurrent_p(g_EglDisplay, bundle->surface, bundle->surface, bundle->context)) {
         currentBundle = bundle;
         if (bundle->context != lastLumedityContext && eglGetProcAddress_p != NULL) {
+            LOGI("[Lumedity] EGL context current: %p", (void*)bundle->context);
+            LOGI("[Lumedity] eglGetProcAddress available");
             lumedity_on_gl_context_current(bundle->context, eglGetProcAddress_p);
             lastLumedityContext = bundle->context;
+            LOGI("[Lumedity] Context hook completed");
         }
     }else {
         if(hasSetMainWindow) {
