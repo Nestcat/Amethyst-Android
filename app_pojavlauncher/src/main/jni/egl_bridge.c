@@ -1,4 +1,5 @@
 #include <jni.h>
+#include <android/log.h>
 #include <assert.h>
 #include <dlfcn.h>
 
@@ -231,9 +232,9 @@ EXTERNAL_API void pojavSwapBuffers() {
 
 
 EXTERNAL_API void pojavMakeCurrent(void* window) {
-    LOGI("[Lumedity] pojavMakeCurrent ENTER: window=%p", window);
+    __android_log_print(ANDROID_LOG_INFO, "Lumedity", "[Lumedity] pojavMakeCurrent ENTER: window=%p", window);
     br_make_current((basic_render_window_t*)window);
-    LOGI("[Lumedity] pojavMakeCurrent EXIT");
+    __android_log_print(ANDROID_LOG_INFO, "Lumedity", "[Lumedity] pojavMakeCurrent EXIT");
 }
 
 EXTERNAL_API void* pojavCreateContext(void* contextSrc) {
