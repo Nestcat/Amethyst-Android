@@ -1,6 +1,8 @@
 #ifndef LUMEDITY_GL_H
 #define LUMEDITY_GL_H
 
+#include <stdbool.h>
+
 #include "lumedity.h"
 
 #ifdef __cplusplus

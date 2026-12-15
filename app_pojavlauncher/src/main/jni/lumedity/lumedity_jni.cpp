@@ -5,6 +5,7 @@
 #include <cstdio>
 
 #include "lumedity.h"
+#include "lumedity_gl.h"
 
 #define LUMEDITY_TAG "Lumedity"
 #define LUMEDITY_VERSION "0.3.3"
@@ -143,17 +144,40 @@ void lumedity_on_gl_context_current(
         return;
     }
 
+    LumedityGLFunction glGetStringFunction = {
+            "glGetString", nullptr, false
+    };
+
+    LumedityGLFunction glGetIntegervFunction = {
+            "glGetIntegerv", nullptr, false
+    };
+
+    LumedityGLFunction glGetStringiFunction = {
+            "glGetStringi", nullptr, false
+    };
+
+    lumedity_gl_resolve(get_proc_address, &glGetStringFunction);
+    lumedity_gl_resolve(get_proc_address, &glGetIntegervFunction);
+    lumedity_gl_resolve(get_proc_address, &glGetStringiFunction);
+
     LumedityGlGetString glGetString =
             reinterpret_cast<LumedityGlGetString>(
-                    get_proc_address("glGetString"));
+                    glGetStringFunction.address);
 
     LumedityGlGetIntegerv glGetIntegerv =
             reinterpret_cast<LumedityGlGetIntegerv>(
-                    get_proc_address("glGetIntegerv"));
+                    glGetIntegervFunction.address);
 
     LumedityGlGetStringi glGetStringi =
             reinterpret_cast<LumedityGlGetStringi>(
-                    get_proc_address("glGetStringi"));
+                    glGetStringiFunction.address);
+
+    __android_log_print(
+            ANDROID_LOG_INFO, LUMEDITY_TAG,
+            "GL_FUNCTION_RESOLVER: glGetString=%s, glGetIntegerv=%s, glGetStringi=%s",
+            glGetStringFunction.available ? "AVAILABLE" : "UNAVAILABLE",
+            glGetIntegervFunction.available ? "AVAILABLE" : "UNAVAILABLE",
+            glGetStringiFunction.available ? "AVAILABLE" : "UNAVAILABLE");
 
     if (glGetString == nullptr) {
         __android_log_print(
