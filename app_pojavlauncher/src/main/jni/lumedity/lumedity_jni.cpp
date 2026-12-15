@@ -2,11 +2,12 @@
 #include <EGL/egl.h>
 #include <GLES2/gl2.h>
 #include <android/log.h>
+#include <cstdio>
 
 #include "lumedity.h"
 
 #define LUMEDITY_TAG "Lumedity"
-#define LUMEDITY_VERSION "0.3.2"
+#define LUMEDITY_VERSION "0.3.3"
 #define LUMEDITY_GL_NUM_EXTENSIONS 0x821D
 
 #if defined(__aarch64__)
@@ -83,7 +84,7 @@ static void log_capability(
         const char* name,
         const char* extension) {
 
-    const bool supported =
+    const bool found =
             has_extension(getStringi, count, extension);
 
     __android_log_print(
@@ -91,8 +92,42 @@ static void log_capability(
             LUMEDITY_TAG,
             "CAPABILITY: %s = %s (extension: %s)",
             name,
-            supported ? "SUPPORTED" : "NOT DETECTED",
+            found ? "EXTENSION_FOUND" : "NOT_CONFIRMED",
             extension);
+}
+
+static void log_api_version(
+        const char* version) {
+
+    int major = 0;
+    int minor = 0;
+
+    if (version == nullptr ||
+        __builtin_strstr(version, "MobileGlues") == nullptr ||
+        std::sscanf(version, "%d.%d", &major, &minor) != 2) {
+
+        __android_log_print(
+                ANDROID_LOG_INFO,
+                LUMEDITY_TAG,
+                "API_VERSION_STATUS: UNAVAILABLE_OR_UNRECOGNIZED");
+        return;
+    }
+
+    __android_log_print(
+            ANDROID_LOG_INFO,
+            LUMEDITY_TAG,
+            "REPORTED_API_VERSION: %d.%d",
+            major, minor);
+
+    __android_log_print(
+            ANDROID_LOG_INFO,
+            LUMEDITY_TAG,
+            "API_VERSION_SOURCE: MobileGlues GL_VERSION string");
+
+    __android_log_print(
+            ANDROID_LOG_INFO,
+            LUMEDITY_TAG,
+            "API_VERSION_WARNING: Reported version does not prove native GPU feature support");
 }
 
 extern "C" {
@@ -249,6 +284,9 @@ void lumedity_on_gl_context_current(
     __android_log_print(
             ANDROID_LOG_INFO, LUMEDITY_TAG,
             "========== GPU CAPABILITIES ==========");
+
+    log_api_version(glVersion);
+
 
     log_capability(
             glGetStringi, extensionCount,
