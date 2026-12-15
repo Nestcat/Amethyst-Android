@@ -8,7 +8,7 @@
 #include "lumedity_gl.h"
 
 #define LUMEDITY_TAG "Lumedity"
-#define LUMEDITY_VERSION "0.5.0"
+#define LUMEDITY_VERSION "0.6.0"
 #define LUMEDITY_GL_NUM_EXTENSIONS 0x821D
 
 #if defined(__aarch64__)
@@ -144,6 +144,81 @@ static void log_api_version(
             "API_VERSION_WARNING: Reported version does not prove native GPU feature support");
 }
 
+static void log_egl_config_attribute(
+        LumedityEGLGetConfigAttrib get_config_attrib,
+        EGLDisplay display,
+        EGLConfig config,
+        const char* name,
+        EGLint attribute) {
+
+    if (get_config_attrib == nullptr ||
+        display == EGL_NO_DISPLAY ||
+        config == nullptr) {
+
+        __android_log_print(
+                ANDROID_LOG_WARN,
+                LUMEDITY_TAG,
+                "EGL_CONFIG: %s=UNAVAILABLE",
+                name);
+        return;
+    }
+
+    EGLint value = 0;
+
+    if (get_config_attrib(
+            display, config, attribute, &value) == EGL_TRUE) {
+
+        __android_log_print(
+                ANDROID_LOG_INFO,
+                LUMEDITY_TAG,
+                "EGL_CONFIG: %s=%d STATUS=REPORTED",
+                name, value);
+    } else {
+        __android_log_print(
+                ANDROID_LOG_WARN,
+                LUMEDITY_TAG,
+                "EGL_CONFIG: %s=QUERY_FAILED",
+                name);
+    }
+}
+
+static void log_egl_surface_dimension(
+        LumedityEGLQuerySurface query_surface,
+        EGLDisplay display,
+        EGLSurface surface,
+        const char* name,
+        EGLint attribute) {
+
+    if (query_surface == nullptr ||
+        display == EGL_NO_DISPLAY ||
+        surface == EGL_NO_SURFACE) {
+
+        __android_log_print(
+                ANDROID_LOG_WARN,
+                LUMEDITY_TAG,
+                "EGL_SURFACE: %s=UNAVAILABLE",
+                name);
+        return;
+    }
+
+    EGLint value = 0;
+
+    if (query_surface(
+            display, surface, attribute, &value) == EGL_TRUE) {
+
+        __android_log_print(
+                ANDROID_LOG_INFO,
+                LUMEDITY_TAG,
+                "EGL_SURFACE: %s=%d STATUS=REPORTED",
+                name, value);
+    } else {
+        __android_log_print(
+                ANDROID_LOG_WARN,
+                LUMEDITY_TAG,
+                "EGL_SURFACE: %s=QUERY_FAILED",
+                name);
+    }
+}
 
 enum {
     LUMEDITY_GL_MAX_TEXTURE_SIZE = 0x0D33,
@@ -234,8 +309,13 @@ static void log_hardware_limits(
 extern "C" {
 
 void lumedity_on_gl_context_current(
+        EGLDisplay display,
+        EGLConfig config,
+        EGLSurface surface,
         EGLContext context,
-        LumedityGetProcAddress get_proc_address) {
+        LumedityGetProcAddress get_proc_address,
+        LumedityEGLGetConfigAttrib get_config_attrib,
+        LumedityEGLQuerySurface query_surface) {
 
     if (context == EGL_NO_CONTEXT || get_proc_address == nullptr) {
         __android_log_print(
@@ -243,6 +323,63 @@ void lumedity_on_gl_context_current(
                 "Invalid GL context or procedure resolver");
         return;
     }
+
+    if (get_config_attrib == nullptr || query_surface == nullptr) {
+        __android_log_print(
+                ANDROID_LOG_WARN,
+                LUMEDITY_TAG,
+                "EGL inspection functions unavailable");
+    }
+
+    __android_log_print(
+            ANDROID_LOG_INFO,
+            LUMEDITY_TAG,
+            "========== EGL RUNTIME INSPECTION ==========");
+
+    log_egl_config_attribute(
+            get_config_attrib, display, config,
+            "RED_SIZE", EGL_RED_SIZE);
+
+    log_egl_config_attribute(
+            get_config_attrib, display, config,
+            "GREEN_SIZE", EGL_GREEN_SIZE);
+
+    log_egl_config_attribute(
+            get_config_attrib, display, config,
+            "BLUE_SIZE", EGL_BLUE_SIZE);
+
+    log_egl_config_attribute(
+            get_config_attrib, display, config,
+            "ALPHA_SIZE", EGL_ALPHA_SIZE);
+
+    log_egl_config_attribute(
+            get_config_attrib, display, config,
+            "DEPTH_SIZE", EGL_DEPTH_SIZE);
+
+    log_egl_config_attribute(
+            get_config_attrib, display, config,
+            "STENCIL_SIZE", EGL_STENCIL_SIZE);
+
+    log_egl_config_attribute(
+            get_config_attrib, display, config,
+            "SAMPLE_BUFFERS", EGL_SAMPLE_BUFFERS);
+
+    log_egl_config_attribute(
+            get_config_attrib, display, config,
+            "SAMPLES", EGL_SAMPLES);
+
+    log_egl_surface_dimension(
+            query_surface, display, surface,
+            "WIDTH", EGL_WIDTH);
+
+    log_egl_surface_dimension(
+            query_surface, display, surface,
+            "HEIGHT", EGL_HEIGHT);
+
+    __android_log_print(
+            ANDROID_LOG_INFO,
+            LUMEDITY_TAG,
+            "========== END EGL INSPECTION ==========");
 
     LumedityGLFunction glGetStringFunction = {
             "glGetString", nullptr, false
