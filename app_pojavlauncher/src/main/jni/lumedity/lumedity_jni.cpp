@@ -8,7 +8,7 @@
 #include "lumedity_gl.h"
 
 #define LUMEDITY_TAG "Lumedity"
-#define LUMEDITY_VERSION "0.4.2"
+#define LUMEDITY_VERSION "0.5.0"
 #define LUMEDITY_GL_NUM_EXTENSIONS 0x821D
 
 #if defined(__aarch64__)
@@ -144,6 +144,93 @@ static void log_api_version(
             "API_VERSION_WARNING: Reported version does not prove native GPU feature support");
 }
 
+
+enum {
+    LUMEDITY_GL_MAX_TEXTURE_SIZE = 0x0D33,
+    LUMEDITY_GL_MAX_CUBE_MAP_TEXTURE_SIZE = 0x851C,
+    LUMEDITY_GL_MAX_RENDERBUFFER_SIZE = 0x84E8,
+    LUMEDITY_GL_MAX_VIEWPORT_DIMS = 0x0D3A,
+    LUMEDITY_GL_MAX_VERTEX_ATTRIBS = 0x8869,
+    LUMEDITY_GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS = 0x8B4D,
+    LUMEDITY_GL_MAX_TEXTURE_IMAGE_UNITS = 0x8872,
+    LUMEDITY_GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS = 0x8B4C
+};
+
+static void log_limit_value(
+        const char* name,
+        GLint value,
+        bool allowZero) {
+
+    bool valid = allowZero ? value >= 0 : value > 0;
+
+    __android_log_print(
+            ANDROID_LOG_INFO,
+            LUMEDITY_TAG,
+            "GL_LIMIT: %s=%d STATUS=%s",
+            name,
+            value,
+            valid ? "REPORTED" : "OUT_OF_RANGE");
+}
+
+static void log_hardware_limits(
+        LumedityGlGetIntegerv getIntegerv) {
+
+    __android_log_print(
+            ANDROID_LOG_INFO,
+            LUMEDITY_TAG,
+            "========== OPENGL HARDWARE LIMITS ==========");
+
+    if (getIntegerv == nullptr) {
+        __android_log_print(
+                ANDROID_LOG_WARN,
+                LUMEDITY_TAG,
+                "GL_LIMIT_STATUS: glGetIntegerv UNAVAILABLE");
+        return;
+    }
+
+    GLint value = -1;
+
+    getIntegerv(LUMEDITY_GL_MAX_TEXTURE_SIZE, &value);
+    log_limit_value("MAX_TEXTURE_SIZE", value, false);
+
+    value = -1;
+    getIntegerv(LUMEDITY_GL_MAX_CUBE_MAP_TEXTURE_SIZE, &value);
+    log_limit_value("MAX_CUBE_MAP_TEXTURE_SIZE", value, false);
+
+    value = -1;
+    getIntegerv(LUMEDITY_GL_MAX_RENDERBUFFER_SIZE, &value);
+    log_limit_value("MAX_RENDERBUFFER_SIZE", value, false);
+
+    GLint viewport[2] = {-1, -1};
+    getIntegerv(LUMEDITY_GL_MAX_VIEWPORT_DIMS, viewport);
+
+    bool viewportValid = viewport[0] > 0 && viewport[1] > 0;
+
+    __android_log_print(
+            ANDROID_LOG_INFO,
+            LUMEDITY_TAG,
+            "GL_LIMIT: MAX_VIEWPORT_DIMS=%dx%d STATUS=%s",
+            viewport[0],
+            viewport[1],
+            viewportValid ? "REPORTED" : "OUT_OF_RANGE");
+
+    value = -1;
+    getIntegerv(LUMEDITY_GL_MAX_VERTEX_ATTRIBS, &value);
+    log_limit_value("MAX_VERTEX_ATTRIBS", value, false);
+
+    value = -1;
+    getIntegerv(LUMEDITY_GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &value);
+    log_limit_value("MAX_COMBINED_TEXTURE_IMAGE_UNITS", value, false);
+
+    value = -1;
+    getIntegerv(LUMEDITY_GL_MAX_TEXTURE_IMAGE_UNITS, &value);
+    log_limit_value("MAX_TEXTURE_IMAGE_UNITS", value, false);
+
+    value = -1;
+    getIntegerv(LUMEDITY_GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS, &value);
+    log_limit_value("MAX_VERTEX_TEXTURE_IMAGE_UNITS", value, true);
+}
+
 extern "C" {
 
 void lumedity_on_gl_context_current(
@@ -258,6 +345,8 @@ void lumedity_on_gl_context_current(
     __android_log_print(
             ANDROID_LOG_INFO, LUMEDITY_TAG,
             "GLSL_VERSION: %s", glslVersion);
+
+    log_hardware_limits(glGetIntegerv);
 
     __android_log_print(
             ANDROID_LOG_INFO, LUMEDITY_TAG,
