@@ -111,7 +111,9 @@ include $(BUILD_SHARED_LIBRARY)
 LOCAL_PATH := $(HERE_PATH)
 include $(CLEAR_VARS)
 LOCAL_MODULE := lumedity
-LOCAL_SRC_FILES := lumedity/lumedity_jni.cpp
+LOCAL_SRC_FILES := \
+    lumedity/lumedity_jni.cpp \
+    lumedity/lumedity_gl.cpp
 LOCAL_CPPFLAGS += -std=c++11
 LOCAL_LDLIBS := -llog
 include $(BUILD_SHARED_LIBRARY)
