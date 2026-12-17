@@ -29,6 +29,8 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 
 public class MultiRTUtils {
@@ -59,13 +61,23 @@ public class MultiRTUtils {
      * @return Java versions which are not installed but are present in {@link ExternalRuntime}
      */
     public static List<ExternalRuntime> getRuntimesToDownload() {
+        return getRuntimesToDownload(getInstalledRuntimes());
+    }
+
+    public static List<ExternalRuntime> getRuntimesToDownload(List<Runtime> installedRuntimes) {
         List<ExternalRuntime> runtimesToDownload = new ArrayList<>();
-        ExternalRuntime[] downloadableRuntimes = ExternalRuntime.values();
-        for (ExternalRuntime downloadableruntime : downloadableRuntimes) {
-            if(getExactJreName(downloadableruntime.majorVersion) == null){
+        Set<Integer> installedJavaVersions = new HashSet<>();
+
+        for (Runtime runtime : installedRuntimes) {
+            installedJavaVersions.add(runtime.javaVersion);
+        }
+
+        for (ExternalRuntime downloadableRuntime : ExternalRuntime.values()) {
+            if (!installedJavaVersions.contains(downloadableRuntime.majorVersion)) {
                 // x86 isn't supported anymore for JRE25
-                if (!(getDeviceArchitecture() == Architecture.ARCH_X86 && downloadableruntime.majorVersion >= 21))
-                    runtimesToDownload.add(downloadableruntime);
+                if (!(getDeviceArchitecture() == Architecture.ARCH_X86 && downloadableRuntime.majorVersion >= 21)) {
+                    runtimesToDownload.add(downloadableRuntime);
+                }
             }
         }
         return runtimesToDownload;

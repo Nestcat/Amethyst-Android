@@ -21,10 +21,14 @@ public class MultiRTConfigDialog {
         mDialog.show();
     }
 
-    @SuppressLint("NotifyDataSetChanged") //only used to completely refresh the list, it is necessary
+    @SuppressLint("NotifyDataSetChanged")
     public void refresh() {
         RecyclerView.Adapter<?> adapter = mDialogView.getAdapter();
-        if(adapter != null) adapter.notifyDataSetChanged();
+        if (adapter instanceof RTRecyclerViewAdapter) {
+            ((RTRecyclerViewAdapter) adapter).refreshRuntimes();
+        } else if (adapter != null) {
+            adapter.notifyDataSetChanged();
+        }
     }
 
     public MultiRTConfigDialog get() {

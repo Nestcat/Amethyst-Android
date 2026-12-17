@@ -24,12 +24,30 @@ import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 public class RTRecyclerViewAdapter extends RecyclerView.Adapter<RTRecyclerViewAdapter.RTViewHolder> {
 
     private boolean mIsDeleting = false;
     private MultiRTConfigDialog dialog;
+    private List<Runtime> mInstalledRuntimes = new ArrayList<>();
+    private List<NewJREUtil.ExternalRuntime> mDownloadableRuntimes = new ArrayList<>();
+
+    public RTRecyclerViewAdapter() {
+        refreshRuntimeData();
+    }
+
+    private void refreshRuntimeData() {
+        mInstalledRuntimes = MultiRTUtils.getInstalledRuntimes();
+        mDownloadableRuntimes = MultiRTUtils.getRuntimesToDownload(mInstalledRuntimes);
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    public void refreshRuntimes() {
+        refreshRuntimeData();
+        notifyDataSetChanged();
+    }
 
     @NonNull
     @Override
@@ -40,18 +58,17 @@ public class RTRecyclerViewAdapter extends RecyclerView.Adapter<RTRecyclerViewAd
 
     @Override
     public void onBindViewHolder(@NonNull RTViewHolder holder, int position) {
-        final List<Runtime> installedRuntimes = MultiRTUtils.getInstalledRuntimes();
-        final List<NewJREUtil.ExternalRuntime> downloadableRuntimes = MultiRTUtils.getRuntimesToDownload();
-        if (installedRuntimes.size() > position) {
-            holder.bindInstalledRuntime(installedRuntimes.get(position),position);
-        } else if (installedRuntimes.size() + downloadableRuntimes.size() > position) {
-            holder.bindDownloadableRuntime(downloadableRuntimes.get(position - installedRuntimes.size()), position);
+        int installedCount = mInstalledRuntimes.size();
+        if (installedCount > position) {
+            holder.bindInstalledRuntime(mInstalledRuntimes.get(position), position);
+        } else if (installedCount + mDownloadableRuntimes.size() > position) {
+            holder.bindDownloadableRuntime(mDownloadableRuntimes.get(position - installedCount), position);
         }
     }
 
     @Override
     public int getItemCount() {
-        return MultiRTUtils.getInstalledRuntimes().size() + MultiRTUtils.getRuntimesToDownload().size();
+        return mInstalledRuntimes.size() + mDownloadableRuntimes.size();
     }
 
     public boolean isDefaultRuntime(Runtime rt) {
@@ -115,7 +132,7 @@ public class RTRecyclerViewAdapter extends RecyclerView.Adapter<RTRecyclerViewAd
             mDeleteButton.setOnClickListener(v -> {
                 if (mCurrentRuntime == null) return;
 
-                if(MultiRTUtils.getInstalledRuntimes().size() < 2) {
+                if(mInstalledRuntimes.size() < 2) {
                     new AlertDialog.Builder(mContext)
                             .setTitle(R.string.global_error)
                             .setMessage(R.string.multirt_config_removeerror_last)
@@ -124,12 +141,13 @@ public class RTRecyclerViewAdapter extends RecyclerView.Adapter<RTRecyclerViewAd
                     return;
                 }
 
+                final String runtimeName = mCurrentRuntime.name;
                 sExecutorService.execute(() -> {
                     try {
-                        MultiRTUtils.removeRuntimeNamed(mCurrentRuntime.name);
+                        MultiRTUtils.removeRuntimeNamed(runtimeName);
                         mDeleteButton.post(() -> {
-                            if(getBindingAdapter() != null)
-                                getBindingAdapter().notifyDataSetChanged();
+                            if(getBindingAdapter() == RTRecyclerViewAdapter.this)
+                                refreshRuntimes();
                         });
 
                     } catch (IOException e) {
@@ -201,11 +219,10 @@ public class RTRecyclerViewAdapter extends RecyclerView.Adapter<RTRecyclerViewAd
                         Tools.showErrorRemote(e);
                     }
                     v.post(() -> {
-                        // Reset the listener for this button so SET DEFAULT actually sets default
+                        // Reset the listener so the installed runtime can be selected as default.
                         setupOnClickListeners();
-                        // Update the UI so it knows it got installed
-                        notifyDataSetChanged();
                         runtime.isDownloading = false;
+                        refreshRuntimes();
                     });
                 });
             });
