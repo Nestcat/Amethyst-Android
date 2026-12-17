@@ -122,13 +122,6 @@ public class RTRecyclerViewAdapter extends RecyclerView.Adapter<RTRecyclerViewAd
 
         @SuppressLint("NotifyDataSetChanged") // same as all the other ones
         private void setupOnClickListeners(){
-            mSetDefaultButton.setOnClickListener(v -> {
-                if(mCurrentRuntime != null) {
-                    setDefault(mCurrentRuntime);
-                    RTRecyclerViewAdapter.this.notifyDataSetChanged();
-                }
-            });
-
             mDeleteButton.setOnClickListener(v -> {
                 if (mCurrentRuntime == null) return;
 
@@ -161,6 +154,7 @@ public class RTRecyclerViewAdapter extends RecyclerView.Adapter<RTRecyclerViewAd
         public void bindInstalledRuntime(Runtime runtime, int pos) {
             mCurrentRuntime = runtime;
             mCurrentPosition = pos;
+
             if(runtime.versionString != null && Tools.DEVICE_ARCHITECTURE == Architecture.archAsInt(runtime.arch)) {
                 mJavaVersionTextView.setText(runtime.name
                         .replace(".tar.xz", "")
@@ -172,61 +166,64 @@ public class RTRecyclerViewAdapter extends RecyclerView.Adapter<RTRecyclerViewAd
 
                 boolean defaultRuntime = isDefaultRuntime(runtime);
                 mSetDefaultButton.setEnabled(!defaultRuntime);
-                mSetDefaultButton.setText(defaultRuntime ? R.string.multirt_config_setdefault_already:R.string.multirt_config_setdefault);
+                mSetDefaultButton.setText(defaultRuntime
+                        ? R.string.multirt_config_setdefault_already
+                        : R.string.multirt_config_setdefault);
+                mSetDefaultButton.setOnClickListener(v -> setDefault(runtime));
                 return;
             }
 
-            // Problematic runtime moment, force propose deletion
             mDeleteButton.setVisibility(View.VISIBLE);
-            if(runtime.versionString == null){
+            if(runtime.versionString == null) {
                 mFullJavaVersionTextView.setText(R.string.multirt_runtime_corrupt);
-            }else{
-                mFullJavaVersionTextView.setText(mContext.getString(R.string.multirt_runtime_incompatiblearch, runtime.arch));
+            } else {
+                mFullJavaVersionTextView.setText(
+                        mContext.getString(R.string.multirt_runtime_incompatiblearch, runtime.arch));
             }
             mJavaVersionTextView.setText(runtime.name);
             mFullJavaVersionTextView.setTextColor(Color.RED);
             mSetDefaultButton.setVisibility(View.GONE);
+            mSetDefaultButton.setOnClickListener(null);
         }
 
-        @SuppressLint("NotifyDataSetChanged")
         public void bindDownloadableRuntime(NewJREUtil.ExternalRuntime runtime, int pos) {
+            mCurrentRuntime = null;
             mCurrentPosition = pos;
+
             mJavaVersionTextView.setText(runtime.name
                     .replace(".tar.xz", "")
                     .replace("-", " "));
             mFullJavaVersionTextView.setText(R.string.global_not_installed);
             mFullJavaVersionTextView.setTextColor(mDefaultColors);
+
             mSetDefaultButton.setVisibility(View.VISIBLE);
+            mSetDefaultButton.setEnabled(!runtime.isDownloading);
+            mSetDefaultButton.setText(runtime.isDownloading
+                    ? R.string.global_installing
+                    : R.string.global_download);
             mDeleteButton.setVisibility(View.GONE);
 
-            if (runtime.isDownloading) {
-                mSetDefaultButton.setEnabled(false);
-                mSetDefaultButton.setText(R.string.global_installing);
-            } else {
-                mSetDefaultButton.setEnabled(true);
-                mSetDefaultButton.setText(R.string.global_download);
-            }
-
             mSetDefaultButton.setOnClickListener(v -> {
+                if(runtime.isDownloading) return;
+
                 runtime.isDownloading = true;
                 mSetDefaultButton.setEnabled(false);
-                mSetDefaultButton.setText(R.string.global_download);
+                mSetDefaultButton.setText(R.string.global_installing);
+
+                Context downloadContext = v.getContext();
                 sExecutorService.execute(() -> {
-                    mSetDefaultButton.setText(R.string.global_installing);
                     try {
-                        runtime.downloadRuntime(v.getContext());
+                        runtime.downloadRuntime(downloadContext);
                     } catch (RuntimeException e) {
                         Tools.showErrorRemote(e);
                     }
+
                     v.post(() -> {
-                        // Reset the listener so the installed runtime can be selected as default.
-                        setupOnClickListeners();
                         runtime.isDownloading = false;
                         refreshRuntimes();
                     });
                 });
             });
-
         }
 
         private void updateButtonsVisibility(){
